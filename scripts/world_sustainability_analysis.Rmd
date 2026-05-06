@@ -1,0 +1,1200 @@
+---
+title: "DataViz_CW2"
+author: "Sara"
+date: "2026-04-11"
+output:
+  word_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```         
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+library(ggrepel) # to avoid overlapping text labels
+library(scales) # for formatting axes
+library(knitr)
+```
+
+# Background Information and Summary of the Dataset
+
+The World Sustainability Dataset was selected for this analysis due to
+its suitability for examining multiple dimensions of sustainable
+development across countries and over time (OECD, 2019). The dataset
+integrates economic, social, and environmental indicators within a
+single framework, enabling the exploration of relationships between
+development factors rather than analyzing them in is
+
+A key strength of the dataset is its panel structure, where each
+observation represents a specific country in a given year. This allows
+for both cross-sectional analysis (comparisons between countries) and
+longitudinal analysis (changes over time), making it particularly
+appropriate for identifying global development trends and patterns.
+
+In addition, the dataset includes categorical grouping variables, such
+as continent and income group, which support meaningful comparisons
+between regions and levels of economic development. This enables the
+analysis of inequalities and variations across different parts of the
+world.
+
+The dataset consists of 3,287 observations and 54 variables, covering
+173 countries over the period 2000 to 2018. It includes both categorical
+variables (e.g., country, continent, income group) and numerical
+variables representing key sustainability indicators. These indicators
+span multiple domains, including:
+
+-   **Economic** (e.g., GDP, GDP per capita)
+
+-   **Social** (e.g., education, health, poverty)
+
+-   **Infrastructure** (e.g., access to electricity, internet usage)
+
+-   **Environmental** (e.g., CO₂ emissions, renewable energy use)\
+
+Initial exploration highlights several important characteristics.
+Firstly, there are missing values in some variables, reflecting uneven
+data availability across countries and years. Secondly, variables are
+measured on different scales, ranging from percentages to large monetary
+values, requiring appropriate transformations (e.g., log scaling) for
+effective visualization. Furthermore, the presence of both correlated
+variables (e.g., GDP-related measures) and independent indicators
+provides opportunities to analyse relationships and broader patterns
+within the data.
+
+Overall, the dataset is well suited for exploratory data analysis and
+visualization, supporting the investigation of global development
+trends, relationships between variables, and inequalities across
+countries and regions
+
+# Research Questions
+
+## RQ1: What is the relationship between renewable energy consumption and CO₂ emissions across countries?
+
+This research question aims to examine the association between renewable
+energy usage and carbon emissions at a global level. It explores whether
+countries with higher proportions of renewable energy consumption tend
+to produce lower CO₂ emissions. Understanding this relationship is
+important for evaluating the environmental impact of energy transitions
+and identifying patterns that support sustainable development.
+
+## RQ2: How has GDP per capita changed over time across different continents?
+
+This question investigates trends in economic development by analyzing
+how GDP per capita has evolved across continents over time. It allows
+for the comparison of growth patterns between regions and helps identify
+disparities in economic progress. The analysis provides insight into
+whether global economic inequality is widening or narrowing.
+
+## RQ3: How does renewable energy consumption vary across continents?
+
+This research question focuses on the distribution and variation of
+renewable energy consumption across different continents. It aims to
+identify differences in energy usage patterns and highlight which
+regions rely more heavily on renewable sources. This helps in
+understanding regional disparities in sustainable energy adoption.
+
+# Variables of Interest
+
+Key variables from the World Sustainability Dataset were selected to
+support the analysis, focusing on their relevance to the research
+questions and their contribution to understanding economic and
+environmental sustainability.
+
+The main variables used in this study include:
+
+-   **Country Name (renamed as *country*)** A categorical variable
+    identifying each country in the dataset. It is used to represent
+    country-level observations in the analysis.
+
+-   **Year (renamed as *year*)**A temporal variable indicating the year
+    of each observation. It is used to analyse changes over time,
+    particularly in GDP per capita.
+
+-   **Continent (renamed as *continent*)**A categorical variable
+    grouping countries into geographic regions. It is used to compare
+    patterns across continents in multiple visualizations.
+
+-   **Income Classification (World Bank Definition) (renamed as
+    *income_group*)** A categorical variable representing the economic
+    classification of countries. While not central to all research
+    questions, it provides useful context for interpreting global
+    inequalities.
+
+-   **GDP per capita (current US\$) – NY.GDP.PCAP.CD (renamed as
+    *gdp_per_capita*)** A continuous variable measuring economic output
+    per person. It is used in Research Question 2 to analyse how
+    economic development has changed over time across continents.
+
+-   **Annual production-based emissions of carbon dioxide (CO₂),
+    measured in million tonnes (renamed as *co2_emissions*)** A
+    continuous variable representing environmental impact. It is used in
+    Research Question 1 to examine the relationship between emissions
+    and renewable energy consumption.
+
+-   **Population, total – SP.POP.TOTL (renamed as *population*)** A
+    continuous variable representing the total population of each
+    country. It provides demographic context and was used during
+    exploratory analysis.
+
+-   **Renewable energy consumption (% of total final energy consumption)
+    – EG.FEC.RNEW.ZS (renamed as *renewable_energy*)** A continuous
+    variable indicating the share of renewable energy usage. It is
+    central to Research Questions 1 and 3, where it is used to analyse
+    relationships and regional variation.
+
+These variables were selected to support the analysis of economic and
+environmental sustainability across countries, regions, and time.
+
+# Exploratory Data Analysis
+
+## Data Loading and Initial Exploration
+
+### Load the Dataset
+
+The dataset was first imported into R using the `read.csv()` function.
+This step loads the data from a local file into the R environment as a
+data frame, allowing it to be accessed, manipulated, and analysed.
+
+```{r}
+data <- read.csv("C:/Users/saran/Downloads/WorldSustainabilityDataset.csv")
+```
+
+### Dataset Dimensions
+
+The `dim()` function was used to determine the number of rows and
+columns in the dataset. This provides a quick overview of the dataset’s
+size, including the number of observations and variables, which is
+useful for understanding its overall structure and scale.
+
+```{r}
+dim(data)
+```
+
+### Column Names
+
+The `names()` function was used to display the variable names in the
+dataset. This helps identify the available variables and ensures that
+the relevant columns for analysis can be correctly selected and
+referenced.
+
+```{r}
+names(data)
+```
+
+### Structure
+
+The `glimpse(data)` function was used to examine the structure of the
+dataset in a concise format. It provides an overview of the variables,
+their data types, and a preview of values for each column. This helps in
+quickly understanding the dataset and verifying that the data has been
+loaded correctly.
+
+```{r}
+glimpse(data)
+```
+
+### Preview the Data
+
+The `head()` function was used to display the first few rows of the
+dataset. This allows for an initial inspection of the data, helping to
+verify that it has been loaded correctly and to identify any obvious
+inconsistencies or missing values.
+
+```{r}
+head(data)
+```
+
+These initial exploration steps provide a foundation understanding of
+the dataset, ensuring that it is suitable for subsequent cleaning,
+transformation, and visualization.
+
+## Data Cleaning and Wrangling
+
+### Selecting Relevant Variables
+
+The `select()` function from the `dplyr` package was used to extract
+only the variables relevant to the research questions. This step reduces
+unnecessary complexity by removing irrelevant columns and focuses the
+analysis on key economic, environmental, and demographic indicators. The
+output is a new dataset (`clean_data`) containing only the selected
+variables. The names() function was used to verify the correct variables
+were selected and to inspect their original names. This helps ensure
+that the dataset has been subset correctly before further
+transformation.
+
+```{r echo=TRUE}
+clean_data <- data %>%
+  select(
+    Country.Name,
+    Year,
+    Continent,
+    Income.Classification..World.Bank.Definition.,
+    GDP.per.capita..current.US.....NY.GDP.PCAP.CD,
+    Annual.production.based.emissions.of.carbon.dioxide..CO2...measured.in.million.tonnes,
+    Population..total...SP.POP.TOTL,
+    Renewable.energy.consumption....of.total.final.energy.consumption....EG.FEC.RNEW.ZS
+  )
+names(clean_data)
+```
+
+### Renaming Selected Variables
+
+The `rename()` function was used to simplify long and complex variable
+names into shorter, more readable forms. This improves code readability
+and makes it easier to reference variables during analysis and
+visualization.The output is updated dataset with cleaner, user-friendly
+variable names.
+
+```{r}
+#rename variables
+clean_data <- clean_data %>%
+  rename(
+    country = Country.Name,
+    year = Year,
+    continent = Continent,
+    income_group = Income.Classification..World.Bank.Definition.,
+    gdp_per_capita = GDP.per.capita..current.US.....NY.GDP.PCAP.CD,
+    co2_emissions = Annual.production.based.emissions.of.carbon.dioxide..CO2...measured.in.million.tonnes,
+    population = Population..total...SP.POP.TOTL,
+    renewable_energy = Renewable.energy.consumption....of.total.final.energy.consumption....EG.FEC.RNEW.ZS
+  )
+names(clean_data)
+
+# Create mapping table
+mapping_table <- data.frame(
+  Original = c(
+    "Country.Name",
+    "Year",
+    "Continent",
+    "Income.Classification..World.Bank.Definition.",
+    "GDP.per.capita..current.US.....NY.GDP.PCAP.CD",
+    "Annual.production.based.emissions.of.carbon.dioxide..CO2...measured.in.million.tonnes",
+    "Population..total...SP.POP.TOTL",
+    "Renewable.energy.consumption....of.total.final.energy.consumption....EG.FEC.RNEW.ZS"
+  ),
+  Renamed = names(clean_data)
+)
+
+# Display nicely
+knitr::kable(
+  mapping_table,
+  caption = "Table: Mapping of Original and Renamed Variables"
+) 
+```
+
+### Previewing the Selected Variables
+
+The `head()` function was used to display the first few rows of the
+selected columns. This allows verification that the data has been
+correctly selected and renamed.The output is first six rows of the
+selected dataset.
+
+```{r}
+head(clean_data)
+```
+
+### Structure of Selected Variables
+
+The `str()` function was used to examine the structure and data types of
+the selected variables. This helps confirm that variables are in
+appropriate formats for analysis (e.g., numeric or categorical).
+
+The output indicates that all variables are stored in suitable data
+types (e.g., numerical variables such as GDP*\_per_capita*,
+*co2_emissions*, *population*, and *renewable_energy* are in numeric
+format, while categorical variables such as *country* and *continent*
+are stored as character variables). Therefore, **no further data type
+conversion was required prior to analysis.**
+
+```{r}
+str(clean_data)
+```
+
+### Checking Missing Values
+
+The `colSums(is.na())` function was used to identify the number of
+missing values in each variable. This is important for assessing data
+completeness and determining the need for data cleaning prior to
+analysis. The results indicate that GDP*\_per_capita* contains 41
+missing values, *co2_emissions* has 2 missing values, and *population*
+has 181 missing values.
+
+```{r}
+missing_values <- colSums(is.na(clean_data))
+
+missing_values <- data.frame(
+  Variable = names(missing_values),
+  Missing_Values = missing_values,
+  row.names = NULL
+)
+
+knitr::kable(missing_values, caption = "Missing values in each variable")
+```
+
+### Removing Missing Values
+
+Missing values were identified in key variables (*gdp_per_capita* and
+*co2_emissions*), and observations with missing values were removed
+using listwise deletion (`drop_na()`), as these variables are essential
+for the analysis. Imputation methods, such as replacing values with the
+mean or zero, were avoided due to the skewed nature of the data, as they
+could introduce bias and lead to misleading interpretations.
+
+As a result, missing values in other variables, such as *population*,
+also decreased due to the removal of entire rows. This occurs because
+listwise deletion removes any observation (row) that contains missing
+values in the selected variables (*gdp_per_capita* and *co2_emissions*).
+Since each row contains values for all variables, deleting these rows
+automatically removes the corresponding entries for other variables,
+even if they originally contained missing values. Consequently, the
+overall number of missing values in variables such as *population* is
+reduced, as some of the rows with missing population values are removed
+during this process.
+
+```{r}
+clean_data <- clean_data %>%
+  drop_na(gdp_per_capita, co2_emissions)
+```
+
+### **Verifying Missing Value Removal**
+
+> The `colSums(is.na())` function was applied again to confirm that
+> missing values in gdp_per_capita and Co2_emissions had been
+> successfully removed.
+
+```{r}
+missing_values <- colSums(is.na(clean_data))
+
+missing_values <- data.frame(
+  Variable = names(missing_values),
+  Missing_Values = missing_values,
+  row.names = NULL
+)
+
+knitr::kable(missing_values, caption = "Missing values after cleaning") 
+```
+
+### Check Duplicates
+
+The `duplicated()` function was used to identify whether any duplicate
+rows exist in the dataset. Removing duplicates is important to ensure
+that observations are not counted multiple times, which could bias the
+analysis. The logical value FALSE shows that there is no duplicate rows.
+
+```{r}
+any(duplicated(clean_data))
+```
+
+### Check Unique Values
+
+The `sapply()` function was used to calculate the number of unique
+values in each variable. This helps in understanding the diversity of
+the data and verifying that variables such as *country* and *year*
+contain a reasonable range of values.
+
+```{r}
+# Calculate unique values
+unique_counts <- sapply(clean_data, function(x) length(unique(x)))
+
+# Convert to table
+unique_table <- data.frame(
+  Variable = names(unique_counts),
+  Unique_Values = as.numeric(unique_counts)
+)
+
+# Show table
+knitr::kable(
+  unique_table,
+  caption = "Table: Number of Unique Values in Each Variable"
+) 
+```
+
+### Creating new variable CO2_per_capita
+
+A new variable, *co2_per_capita*, was created by dividing total CO₂
+emissions by population. This transformation provides a more meaningful
+measure of environmental impact at an individual level, allowing for
+fairer comparisons across countries with different population sizes.
+Unlike total emissions, which can be influenced by the size of a
+country, CO₂ emissions per capita standardize the data, making it
+possible to assess the relative environmental impact of each country
+more accurately.
+
+This variable is particularly useful for identifying countries where
+emissions are high on a per-person basis, even if total emissions are
+relatively low. It therefore supports a more balanced analysis of
+environmental sustainability and enables clearer comparisons across
+regions.
+
+Observations with missing or zero population values were excluded prior
+to calculation to avoid invalid or undefined results, ensuring that the
+derived variable remains accurate and reliable for further analysis.
+
+```{r}
+clean_data <- clean_data %>%
+  filter(!is.na(population), population > 0) %>%
+  mutate(co2_per_capita =(co2_emissions * 1e6) / population)
+names(clean_data)
+```
+
+### **Dataset Structure After Feature Engineering (CO2 \_per \_Capita)**
+
+The `str()` function was used to inspect the structure of the dataset
+after creating the new variable (*co2_per_capita*). This step ensures
+that the newly created variable has been correctly added and that all
+variables remain in appropriate data types for analysis.
+
+The output confirms that *co2_per_capita* is stored as a numeric
+variable, consistent with other continuous variables, and that no
+unintended changes to the dataset structure occurred during the
+transformation process.
+
+```{r}
+str(clean_data)
+```
+
+### Summary of Selected Dataset (After creating New Variable)
+
+The `summary()` function was used to examine the statistical properties
+of numeric variables after feature engineering. This step provides key
+descriptive statistics, including the minimum, maximum, mean, median,
+upper quartile (Q3), and the number of missing values.
+
+Descriptive statistics were calculated to summaries the key
+characteristics of the selected variables and to understand their
+distribution. For numerical variables such as *gdp_per_capita*,
+*co2_emissions*, *population*, *renewable_energy*, and *co2_per_capita*,
+measures of central tendency and dispersion were analysed. These
+statistics provide insight into variability within the dataset and
+highlight the wide range and potential skewness present in variables
+such as GDP and population.
+
+The results indicate substantial variation across countries, with large
+differences between minimum and maximum values, suggesting the presence
+of outliers and unequal distributions. For example, GDP per capita and
+population exhibit significant disparities between lower- and
+higher-income countries, which is expected in global datasets.
+
+In addition, missing values were examined to assess data completeness,
+and appropriate handling methods were applied during data cleaning to
+ensure reliable analysis. For categorical variables such as *country*,
+*continent*, and *income_group*, the number of unique values was
+analysed to better understand the diversity and structure of the
+dataset.
+
+Overall, these summary statistics provide a foundation understanding of
+the dataset and support the selection of appropriate visualization
+techniques for further analysis..
+
+```{r}
+summary_df <- clean_data %>%
+  summarise(across(where(is.numeric),
+                   list(
+                     Min = ~min(., na.rm = TRUE),
+                     Q1 = ~quantile(., 0.25, na.rm = TRUE),
+                     Median = ~median(., na.rm = TRUE),
+                     Mean = ~mean(., na.rm = TRUE),
+                     Q3 = ~quantile(., 0.75, na.rm = TRUE),
+                     Max = ~max(., na.rm = TRUE),
+                     NA_Count = ~sum(is.na(.))
+                   ))) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = c("Variable", "Statistic"),
+    names_pattern = "^(.*)_(Min|Q1|Median|Mean|Q3|Max|NA_Count)$"
+  ) %>%
+  pivot_wider(
+    names_from = Statistic,
+    values_from = value
+  )
+
+knitr::kable(
+  summary_df,
+  caption = "Table: Summary Statistics for Numerical Variables"
+) 
+```
+
+## Exploratory Data Analysis Visualizations
+
+Exploratory data analysis (EDA) was conducted using visualizations such
+as histograms, boxplot and scatter plot to understand the distribution
+and identify outliers in key variables. These preliminary insights
+informed the selection of appropriate visualisation techniques used
+later to address the research questions.
+
+### CO₂ Per Capita — Distribution + Outliers
+
+#### Histogram
+
+A histogram was created using `geom_histogram()` to visualize the
+distribution of *co2_per_capita* across all countries.
+
+The plot indicates that most countries have relatively low CO₂ emissions
+per capita, while a small number of countries exhibit significantly
+higher values. The distribution is highly right-skewed, with a long tail
+extending towards higher emission levels.
+
+This visualization helps to identify the overall distribution pattern
+and skewness in the data, which is important for selecting appropriate
+visualization techniques and recognizing the presence of extreme values.
+
+```{r}
+ggplot(clean_data, aes(x = co2_per_capita)) +
+  geom_histogram(fill = "skyblue", color = "black", bins = 30) +
+  labs(
+    title = "Distribution of Co2 per Capita",
+    x = "Co2 per Capita (tonnes per person)",
+    y = "Number of countries"
+  ) +
+  theme_minimal()
+```
+
+#### Boxplot (Outliers)
+
+A boxplot was generated using `geom_boxplot()` to summarise the
+distribution and highlight potential outliers in CO₂ per capita.
+
+The boxplot shows a very compressed box near lower values and a large
+number of points above it, indicating many extreme outliers. This
+confirms the strong right skewness observed in the histogram.
+
+It also shows that while most countries have low CO₂ per capita, a small
+number of countries contribute disproportionately high emissions. The
+boxplot is used to detect outliers and summaries key statistics (median
+and spread). Identifying outliers is important because they can
+influence analysis and visual interpretation.
+
+```{r}
+ggplot(clean_data, aes(x = "",y = co2_per_capita)) +
+  geom_boxplot(fill = "orange") +
+  labs(
+    title = "Boxplot of Co2 per Capita",
+    x = "",
+    y = "C02 per Capita (metric tonnes per capita)"
+  ) +
+  theme_minimal()
+```
+
+#### IQR Method (Count Outliers)
+
+The Interquartile Range (IQR) method was applied by calculating Q1, Q3,
+and IQR, and filtering values outside the range\
+(Q1 − 1.5×IQR, Q3 + 1.5×IQR).
+
+A total of 205 outliers were identified in the CO₂ per capita variable.
+
+This step provides a quantitative confirmation of outliers, supporting
+the visual findings from the boxplot. It ensures a more robust
+understanding of extreme values in the dataset.
+
+```{r}
+Q1 <- quantile(clean_data$co2_per_capita, 0.25, na.rm = TRUE)
+Q3 <- quantile(clean_data$co2_per_capita, 0.75, na.rm = TRUE)
+IQR_value <- IQR(clean_data$co2_per_capita, na.rm = TRUE)
+
+co2_outliers <- clean_data %>%
+  filter(co2_per_capita < (Q1 - 1.5 * IQR_value) |
+           co2_per_capita > (Q3 + 1.5 * IQR_value))
+
+nrow(co2_outliers)
+```
+
+### 2. GDP Per Capita — Distribution + Outliers
+
+#### Histogram
+
+A histogram was created using `geom_histogram()` to examine the
+distribution of *gdp_per_capita* across all countries. The data was
+divided into 30 bins to provide a clear representation of how values are
+distributed.
+
+The histogram indicates that the majority of countries have low to
+moderate GDP per capita, while a smaller number of countries exhibit
+very high values. The distribution is strongly right-skewed, with a long
+tail extending towards higher income levels.
+
+This visualisation helps to understand the overall distribution and
+variability of GDP per capita. Identifying skewness is important as it
+indicates that the data is not normally distributed, which may influence
+the choice of visualisation techniques and the interpretation of results
+in subsequent analysis.
+
+```{r}
+ggplot(clean_data, aes(x = gdp_per_capita)) +
+  geom_histogram(na.rm = TRUE, fill = "lightgreen", color = "black", bins = 30) +
+  labs(
+    title = "Distribution of GDP per Capita",
+    x = "GDP per Capita (US$)",
+    y = "Number of Countries"
+  ) +
+  theme_minimal()
+```
+
+#### Boxplot(outliers)
+
+A boxplot was generated using `geom_boxplot()` to summaries the
+distribution of *gdp_per_capita* and highlight the presence of outliers.
+
+The boxplot indicates that most values are concentrated in the lower
+range, with a large number of extreme outliers extending far beyond the
+upper whisker. The median lies closer to the lower end of the
+distribution, reinforcing the right-skewness observed in the histogram.
+
+The boxplot provides a concise summary of key statistics, including the
+median, quartiles, and overall spread, while clearly identifying extreme
+values. This is important because outliers can significantly influence
+analysis and may require special consideration in visualisation and
+interpretation
+
+```{r}
+ggplot(clean_data, aes(x = "", y = gdp_per_capita)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(
+    title = "Boxplot of GDP per Capita",
+    x = "",
+    y = "GDP per Capita (US$)"
+  ) +
+  theme_minimal()
+```
+
+#### IQR Method (Count Outliers)
+
+The Interquartile Range (IQR) method was applied to identify outliers in
+*gdp_per_capita*. This involved calculating the first quartile (Q1),
+third quartile (Q3), and the interquartile range (IQR = Q3 − Q1).
+
+Thresholds were then defined using the standard rule:
+
+-   Lower bound = Q1 − 1.5 × IQR
+
+-   Upper bound = Q3 + 1.5 × IQR
+
+Observations falling outside this range were classified as outliers.
+
+A total of **347 outliers** were identified in *gdp_per_capita*,
+indicating a substantial number of extreme values within the dataset.
+This supports the strong right-skewness observed in the histogram and
+boxplot.
+
+Applying the IQR method provides a quantitative confirmation of
+outliers, complementing the visual analysis. This enhances the
+robustness of the findings and highlights the need to account for
+skewness when interpreting results and selecting appropriate analytical
+techniques.
+
+```{r}
+Q1_gdp <- quantile(clean_data$gdp_per_capita, 0.25, na.rm = TRUE)
+Q3_gdp <- quantile(clean_data$gdp_per_capita, 0.75, na.rm = TRUE)
+IQR_gdp <- IQR(clean_data$gdp_per_capita, na.rm = TRUE)
+
+lower_gdp <- Q1_gdp - 1.5 * IQR_gdp
+upper_gdp <- Q3_gdp + 1.5 * IQR_gdp
+
+gdp_outliers <- clean_data %>%
+  filter(gdp_per_capita < lower_gdp |
+           gdp_per_capita > upper_gdp)
+
+cat("Number of GDP outliers:", nrow(gdp_outliers), "\n")
+```
+
+### Relationship between GDP per Capita and CO2 Emissions Per Capita
+
+#### Scatter Plot
+
+A scatter plot was created to examine the relationship between GDP per
+capita and CO₂ per capita across countries. Each point in the plot
+represents an individual country observation, with GDP per capita
+displayed on the x-axis and CO₂ per capita on the y-axis. To improve
+readability and reduce over plotting, a level of transparency was
+applied to the points. In addition, a linear regression line was fitted
+using the `geom_smooth()` function to highlight the overall trend in the
+data.
+
+The visualisation indicates a generally positive relationship between
+GDP per capita and CO₂ per capita. As GDP per capita increases, CO₂ per
+capita also tend to rise, suggesting that more economically developed
+countries are associated with higher levels of Co2 emissions. However,
+the distribution of points shows considerable variability, particularly
+among countries with higher GDP levels, where emissions vary widely.
+This spread suggests that while economic growth is an important factor,
+it is not the only determinant of emissions, and other factors such as
+energy sources and environmental policies may also play a significant
+role.
+
+These findings align with the earlier exploratory analysis, which
+identified strong right skewness and the presence of outliers in both
+variables. The observed relationship highlights a key sustainability
+challenge, where economic development is often linked to increased
+environmental impact. This underscores the importance of transitioning
+towards cleaner energy sources to decouple economic growth from carbon
+emissions.
+
+Understanding this relationship is important because it highlights the
+**trade-off between development and environmental sustainability**,
+which is central to global policy discussions.
+
+```{r}
+ggplot(clean_data, aes(x = gdp_per_capita, y = co2_per_capita)) +
+  geom_point(color = "purple", alpha = 0.4) +
+  geom_smooth(method = "lm", color = "red", se = FALSE) +
+  #scale_y_log10() +
+  labs(
+    title = "GDP per Capita vs Co2 per Capita",
+    x = "GDP per Capita (US$)",
+    y = "Co2 per Capita (metric tonnes per capita)"
+  ) +
+  theme_minimal()
+
+```
+
+### Relationship Between Renewable Energy Consumption and CO2 Emissions per Capita
+
+#### Scatter Plot
+
+A scatter plot was used to examine the relationship between renewable
+energy consumption and CO₂ per capita across countries. In this
+visualization, renewable energy consumption (measured as a percentage of
+total energy use) is plotted on the x-axis, while CO₂ per capita are
+shown on the y-axis. Each point represents an individual country-year
+observation. To improve clarity in the presence of overlapping data
+points, a level of transparency was applied, and a linear regression
+line was included to highlight the overall trend in the data.
+
+The resulting plot reveals a clear negative relationship between
+renewable energy consumption and CO₂ per capita. Countries with lower
+levels of renewable energy usage tend to exhibit higher Co2 emissions,
+whereas countries with higher reliance on renewable energy generally
+show lower Co2 emission levels. The downward slope of the trend line
+further supports this observation, indicating that increased adoption of
+renewable energy is associated with a reduction in carbon emissions.
+However, the spread of points suggests that the relationship is not
+perfectly consistent, and other factors such as economic structure,
+industrial activity, and energy policies may also influence emission
+levels.
+
+This analysis is important for understanding global sustainability
+patterns, as it highlights the potential environmental benefits of
+transitioning towards renewable energy sources. The concentration of
+observations at lower levels of renewable energy consumption also
+suggests that many countries still rely heavily on non-renewable energy,
+reinforcing the need for broader adoption of sustainable energy
+practices.
+
+```{r}
+ggplot(clean_data, aes(x = renewable_energy, y = co2_per_capita)) +
+  geom_point(color = "darkgreen", alpha = 0.6) +
+  geom_smooth(method = "lm", color = "blue", se = FALSE) +
+  labs(
+    title = "Renewable Energy Consumption vs Co2 per Capita",
+    x = "Renewable Energy Consumption (% of total energy)",
+    y = "Co2 per Capita (metric tonnes per capita)"
+  ) +
+  theme_minimal()
+```
+
+### Creating Renewable Energy Categories
+
+A new categorical variable, `renewable_group`, was created to classify
+countries into “High Renewable” and “Low Renewable” groups based on a
+threshold of 50% renewable energy consumption. This transformation
+enables clearer comparison of CO₂ emissions between groups in subsequent
+visualizations.
+
+```{r}
+clean_data <- clean_data %>%
+  mutate(renewable_group = ifelse(renewable_energy > 50, "High Renewable", "Low Renewable"))
+```
+
+### Comparison of CO2 Emissions per Capita by Renewable Energy Group
+
+#### BoxPlot
+
+A boxplot was created to compare CO₂ emissions per capita between
+countries with high and low levels of renewable energy consumption. The
+dataset was first grouped into two categories, “High Renewable” and “Low
+Renewable” and CO₂ emissions per capita were plotted for each group.
+This allows for a direct comparison of the distribution, central
+tendency, and spread of emissions across the two groups.
+
+The output clearly shows a noticeable difference between the groups.
+Countries classified as having low renewable energy consumption exhibit
+higher median CO₂ emissions per capita, along with a wider spread and a
+larger number of extreme values. In contrast, countries with high
+renewable energy consumption display much lower emission levels, with
+the majority of values concentrated near the lower end of the scale.
+Although some outliers are still present in both groups, they are more
+pronounced in the low renewable category.
+
+This visualization was used to strengthen the analysis by moving beyond
+simple correlation and providing a clearer comparative perspective. It
+demonstrates that countries relying more on renewable energy tend to
+produce lower carbon emissions per capita. This reinforces the earlier
+findings from the scatter plot and provides stronger evidence of a
+negative relationship between renewable energy consumption and CO₂
+emissions, supporting the argument that increasing the use of renewable
+energy can contribute to reducing environmental impact.
+
+```{r}
+ggplot(clean_data, aes(x = renewable_group, y = co2_per_capita, fill = renewable_group)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("High Renewable" = "green", "Low Renewable" = "red")) +
+  labs(
+    title = "Co2 Emissions: High vs Low Renewable Countries",
+    x = "Renewable Energy Group",
+    y = "Co2 per Capita (metric tonnes per capita)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+
+## RQ1 What is the relationship between renewable energy consumption and CO₂ emissions across countries?
+
+### **Justification for the Choice of Visualization**
+
+A faceted scatter plot with a linear trend line was used to examine the
+relationship between renewable energy consumption and CO₂ emissions
+across countries. While a standard scatter plot provides an overall
+view, it may mask important regional differences. Therefore,
+`facet_wrap()` was applied to divide the data by continent, enabling
+each region to be analysed separately.
+
+This approach improves clarity by reducing overplotting and making
+patterns within each continent easier to observe (Wickham, 2016; Cuffe).
+The use of a logarithmic scale on the y-axis further enhances the
+visualisation by addressing the skewness in CO₂ emissions data, allowing
+both low and high values to be meaningfully represented. Additionally,
+colour encoding by continent ensures consistency across visualisations
+and facilitates easier comparison between regions.
+
+### **Insights**
+
+The visualisation reveals a generally negative relationship between
+renewable energy consumption and CO₂ emissions across most continents,
+indicating that higher reliance on renewable energy is associated with
+lower emissions. However, the strength and consistency of this
+relationship vary across regions.
+
+In continents such as Europe and Oceania, the downward trend is more
+pronounced, suggesting stronger environmental benefits from renewable
+energy adoption. In contrast, regions such as Asia and Africa display
+more scattered patterns, indicating greater variability and the
+influence of additional factors such as industrial activity and energy
+demand.
+
+North America shows a relatively weak or nearly flat trend compared to
+other continents, suggesting that renewable energy consumption may have
+a less direct impact on emissions in this region. This may be due to
+higher baseline emissions or other structural factors. South America
+exhibits a moderate negative trend, although some high-emission outliers
+remain present.
+
+The use of a logarithmic scale highlights the substantial variation in
+emissions across countries and allows both low- and high-emission
+observations to be clearly visualised within the same plot.
+
+### **Interpretation and Implications**
+
+The findings suggest that increasing renewable energy consumption can
+contribute to reducing CO₂ emissions, supporting global sustainability
+goals such as climate action (Apergis and Payne, 2010). However, the
+variation across continents indicates that renewable energy alone does
+not fully explain emission levels.
+
+Other structural factors, including economic development, population
+size, and industrialisation, also play a significant role. This implies
+that policy approaches should be region-specific rather than uniform.
+Countries with weaker relationships may require additional strategies,
+such as improving energy efficiency or regulating emissions-intensive
+industries (Donoghue *et al*., 2013).
+
+It is also important to note that correlation does not imply causation,
+and further analysis would be required to establish causal relationships
+between renewable energy use and emissions.
+
+Overall, the analysis highlights the importance of transitioning to
+renewable energy while recognising the need for broader, integrated
+environmental policies to effectively reduce global carbon emissions.
+
+```{r}
+ggplot(clean_data, aes(x = renewable_energy, y = co2_emissions, color = continent)) +
+  geom_point(alpha = 0.45, size = 1.6) +
+  geom_smooth(method = "lm", se = TRUE, color = "black", linewidth = 1) +
+  scale_y_log10() +
+  facet_wrap(~ continent) +
+  labs(
+    title = "Relationship Between Renewable Energy and Co2 Emissions",
+    subtitle = "Separate patterns by continent",
+    x = "Renewable Energy Consumption (% of total energy)",
+    y = "Co2 Emissions (million tonnes)",
+    color = "Continent"
+  ) +
+  scale_color_brewer(palette = "Dark2") +
+  theme_minimal()
+```
+
+## RQ2 How has GDP per capita changed over time across different continents
+
+### **Justification for the Choice of Visualisation**
+
+A line chart was selected as it is the most appropriate visualisation
+for analysing changes over time. Since the research question focuses on
+trends in GDP per capita across multiple years, a line graph effectively
+captures temporal patterns and enables continuous tracking of changes.
+By grouping the data by year and continent and plotting average GDP per
+capita, the visualisation summaries complex data into clear and
+interpretable trends (Wickham; Cuffe,2016).
+
+The use of colordifferentiation for each continent enhances readability
+and allows for direct comparison across regions within a single chart.
+Additionally, the inclusion of data points along the lines highlights
+fluctuations and turning points in economic performance over time. This
+approach ensures that both long-term trends and short-term variations
+are visible, making the visualisation highly suitable for comparative
+time-series analysis
+
+### **Insights**
+
+The visualisation reveals clear differences in economic growth patterns
+across continents. Europe consistently records the highest average GDP
+per capita, indicating strong and relatively stable economic performance
+throughout the period. North America also maintains comparatively high
+values, showing steady growth with minor fluctuations.
+
+Asia and South America exhibit gradual upward trends, reflecting ongoing
+economic development and industrialisation. However, their growth
+appears less stable, with visible fluctuations that may be linked to
+economic cycles or external factors such as global financial events.
+
+Africa remains the lowest across all years, with only modest increases
+over time, highlighting slower economic progress compared to other
+regions. Oceania demonstrates moderate to strong growth, positioned
+between high-income and developing regions.
+
+Overall, while most continents show an upward trajectory, the rate and
+consistency of growth vary significantly.
+
+### **Interpretation and Implications**
+
+The overall upward trend in GDP per capita across most continents
+suggests that global economic conditions have generally improved over
+time. However, the persistent gap between higher-income regions (such as
+Europe and North America) and lower-income regions (such as Africa)
+indicates that economic inequality remains a significant global
+challenge.
+
+These disparities suggest that while some regions benefit from sustained
+economic growth, others continue to face structural constraints such as
+limited infrastructure, lower investment levels, and slower industrial
+development (OECD, 2019). The variability observed in developing regions
+also indicates greater vulnerability to economic shocks and instability.
+
+From a policy perspective, this highlights the importance of targeted
+economic strategies that promote inclusive growth. Investments in
+education, infrastructure, and technological development may help reduce
+these disparities.
+
+Overall, the findings emphasise that economic growth is unevenly
+distributed, and achieving balanced global development remains an
+ongoing challenge.
+
+```{r}
+library(dplyr)
+library(ggplot2)
+
+gdp_trend <- clean_data %>%
+  group_by(year, continent) %>%
+  summarise(avg_gdp = mean(gdp_per_capita, na.rm = TRUE))
+
+ggplot(gdp_trend, aes(x = year, y = avg_gdp, color = continent)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2) +
+  
+  labs(
+    title = "Trends in  avearge GDP per Capita across Continents Over Time ",
+    subtitle = "Comparison of average economic growth patterns across continents",
+    x = "Year",
+    y = "Average GDP per Capita (US$)",
+    color = "Continent"
+  ) +
+  
+  scale_color_brewer(palette = "Dark2") +
+  theme_minimal()
+```
+
+## RQ3 How does renewable energy consumption vary across continents?
+
+### **Justification for the Choice of Visualisation**
+
+A violin plot combined with a boxplot overlay was selected to analyse
+the distribution of renewable energy consumption across continents. This
+visualisation is particularly effective as it presents both summary
+statistics (median and interquartile range) through the boxplot and the
+full distribution and density of the data through the violin shape
+(Wickham, 2016; Cuffe, 2019).
+
+Compared to simpler visualisations such as bar charts or standalone
+boxplots, the violin plot provides deeper insight into how values are
+distributed within each continent, including skewness, variability, and
+potential clustering. The use of colour to distinguish continents
+further enhances clarity and enables straightforward comparison across
+regions. This makes the visualisation well-suited for examining
+distributional differences and answering the research question.
+
+### **Insights**
+
+The visualisation reveals substantial variation in renewable energy
+consumption across continents. Africa displays a wide distribution with
+relatively high median values, indicating that many countries rely
+heavily on renewable energy sources. However, the large spread suggests
+significant variability within the continent.
+
+In contrast, Asia and North America show lower median values, with most
+countries concentrated at the lower end of renewable energy consumption.
+Europe exhibits moderate levels with a relatively tighter distribution,
+suggesting greater consistency across countries.
+
+Oceania and South America present intermediate patterns, with some
+countries achieving higher levels of renewable energy consumption while
+still showing noticeable variability.
+
+Overall, the results indicate that renewable energy consumption varies
+significantly both across and within continents.
+
+### **Interpretation and Implications**
+
+The observed differences suggest that geographic, economic, and
+structural factors play a key role in shaping renewable energy
+consumption patterns. Higher renewable energy shares in regions such as
+Africa are often influenced by reliance on traditional renewable
+sources, such as biomass and hydropower, particularly in lower-income
+countries (IRENA, 2023). This highlights that a higher percentage does
+not necessarily reflect advanced or modern renewable energy systems.
+
+In contrast, lower shares in more industrialised regions, such as North
+America and parts of Asia, may reflect continued dependence on fossil
+fuels despite greater technological and financial capacity to invest in
+renewable energy.
+
+The variation within continents indicates that countries do not follow a
+uniform development path, even within the same region. National
+policies, availability of natural resources, and levels of investment in
+renewable infrastructure significantly influence energy consumption
+patterns.
+
+From a policy perspective, these findings emphasise the need for
+region-specific strategies. While some countries may need to transition
+from traditional biomass to cleaner and more efficient renewable
+technologies, others may focus on reducing fossil fuel dependence and
+increasing renewable integration (Apergis and Payne, 2010).
+
+Overall, the analysis highlights the complexity of global energy
+transitions and the importance of tailored approaches to achieving
+sustainable energy goals.
+
+```{r}
+ggplot(clean_data, aes(x = continent, y = renewable_energy, fill = continent)) +
+  geom_violin(alpha = 0.7) +
+  geom_boxplot(width = 0.1, fill = "white", outlier.shape = NA) +
+  labs(
+    title = "Distribution of Renewable Energy Consumption Across Continents",
+    x = "Continent",
+    y = "Renewable Energy Consumption (% of total energy)"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## **Conclusion and Discussion of Findings**
+
+This analysis examined global sustainability patterns by exploring the
+relationships between renewable energy consumption, CO₂ emissions, and
+economic development across countries and continents. The findings from
+the three research questions provide an integrated understanding of how
+environmental and economic factors interact at a global scale.
+
+For RQ1, a generally negative relationship was observed between
+renewable energy consumption and CO₂ emissions, indicating that
+countries with higher reliance on renewable energy tend to produce lower
+emissions. However, this relationship was not uniform across continents,
+suggesting that additional factors such as industrialisation, energy
+demand, and economic structure also play a significant role.
+
+For RQ2, GDP per capita showed an overall upward trend across most
+continents, reflecting global economic growth over time. Despite this
+progress, clear disparities persist, with regions such as Europe and
+North America maintaining consistently higher income levels, while
+Africa and parts of Asia remain comparatively lower. This highlights the
+ongoing challenge of uneven economic development.
+
+For RQ3, renewable energy consumption varied substantially across and
+within continents. While some regions demonstrated higher shares of
+renewable energy, this does not always indicate advanced energy systems,
+as it may reflect reliance on traditional sources such as biomass. The
+variation within continents further emphasises the importance of
+national-level factors, including policy, resource availability, and
+infrastructure.
+
+Overall, the findings suggest that although progress is being made in
+both economic development and renewable energy adoption, achieving
+balanced and sustainable growth remains complex. Improvements in
+economic performance do not automatically lead to environmental
+benefits, highlighting the need for integrated and context-specific
+approaches to sustainability.
+
+## **Recommendations for Further Analysis**
+
+While this study provides valuable insights, several areas for further
+research can be identified.
+
+Firstly, additional variables such as energy consumption by sector,
+technological innovation, or policy indicators could be incorporated to
+better understand the drivers of renewable energy adoption and
+emissions.
+
+Secondly, a more detailed country-level analysis would allow for deeper
+exploration of variations within continents, which are not fully
+captured in aggregated regional analysis.
+
+Thirdly, advanced analytical techniques, such as regression modelling or
+machine learning methods, could be applied to quantify relationships and
+identify key predictors of emissions and economic performance.
+
+Finally, extending the dataset to include more recent years would enable
+the evaluation of current trends and the impact of recent global
+developments on sustainability outcomes.
+
+## References
+
+1.  Apergis, N. and Payne, J.E. (2010) 'Renewable energy consumption and
+    economic growth: Evidence from a panel of OECD countries', *Energy
+    Policy,* 38(1), pp. 656–660. Available at:
+    10.1016/j.enpol.2009.09.002 (Accessed: 7 April 2026).
+
+2.  Cuffe, P. (2019) *K. Healy: Data Visualization: A Practical
+    Introduction [Book Review]* New York: IEEE, pp. 310–311 (Accessed: 6
+    April 2026).
+
+3.  Donoghue, D., Higgins, E.O.’, Walker, T., Zsolnai, L. and
+    Shrivastava, P. (2023) 'The United Nations Sustainable Development
+    Goals: A Pathway to Value Creation for a Sustainable World'
+    Switzerland: Springer International Publishing AG, pp. 41–62
+    (Accessed: 10 April 2026).
+
+4.  International Renewable, E.A. (2023) 'World Energy Transitions
+    Outlook 2023' International Renewable Energy Agency, IRENA, pp. 1
+    (Accessed: 4 April 2026).
+
+5.  OECD (2019) *Measuring distance to the SDG targets 2019: An
+    assessment of where OECD countries stand.* 1st edn. Paris: OECD.
+    (Accessed: 8 April 2026).
+
+6.  Wickham, H. (2016) *ggplot2: Elegant Graphics for Data Analysis.*
+    2nd edn. Cham: Springer Nature. (Accessed: 10 April 2026).
